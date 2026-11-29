@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded',function(){if(!on())return;var it=d
 </style>
 <footer id="env-foot">
  <div class="ef-links"><a href="/terms.html">Terms of Sale</a><a href="/delivery.html">Delivery</a><a href="/returns.html">Returns</a><a href="/privacy.html">Privacy &amp; Cookies</a><a href="mailto:hello@envinando.co.uk">Contact</a></div>
- <p>envinando is a trading name of <b>Old Bond Cellars Ltd</b>, a company registered in England and Wales (company number 17596288).</p>
+ <p>envinando is a trading name of <b>Origin Spain Ltd</b>, a company registered in England and Wales (company number 12474387, VAT number GB345551694).</p><p class="cards" style="margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;color:#7a6553">We accept:</span><img src="/card-visa.svg" alt="Visa" height="26"><img src="/card-mastercard.svg" alt="Mastercard" height="26"><img src="/card-amex.svg" alt="American Express" height="26"></p>
  <p>Registered office: 140 Stamford Street Central, Ashton-under-Lyne, OL6 6AD, United Kingdom.</p>
  <p>Email: <a class="ef-m" href="mailto:hello@envinando.co.uk">hello@envinando.co.uk</a> · Phone / WhatsApp: +44 7561 380793</p>
  <p class="ef-age">We do not sell alcohol to anyone under the age of 18. It is against the law to buy alcohol on behalf of someone under 18. We operate Challenge 25: our couriers may ask for photo ID. Please drink responsibly — <a class="ef-m" href="https://www.drinkaware.co.uk" target="_blank" rel="noopener">drinkaware.co.uk</a></p>
@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded',function(){if(!on())return;var it=d
 <div class="cart-total" id="cart-total"></div>
 <button id="cart-discount-btn" onclick="toggleDiscount()" style="display:none;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-size:13px;cursor:pointer;width:100%;margin-bottom:8px;font-weight:600">🏷️ Apply 10% discount</button>
 <button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card · Apple Pay · Google Pay</button>
-<p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure payment by Stripe. Alcohol sold only to adults aged 18+.</p>
+<p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure card payment. Alcohol sold only to adults aged 18+.</p>
 <button id="btn-whatsapp" onclick="sendWhatsApp()">📱 Send order on WhatsApp</button>
 <button id="btn-close-cart" onclick="closeCart()">Close</button>
 </div>
@@ -398,9 +398,10 @@ sections.forEach(s=>obs.observe(s));
 function wslug(t){return t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 // ---- deep link from region pages: /?wine=<slug> opens that wine ----
 (function(){try{const q=new URLSearchParams(location.search).get('wine');if(!q)return;const sl=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const i=W.findIndex(w=>sl(w.n)===q);if(i<0)return;const c=document.querySelector('.wine-card[data-i="'+i+'"]');if(c)c.scrollIntoView({block:'center'});setTimeout(()=>openWine(i),300)}catch(e){}})();
-// ---- Card payment (Stripe Checkout via the envinando worker) ----
+// ---- Card payment (via the envinando worker) ----
 const CHECKOUT_URL='https://envinando-checkout.gustavoggb76.workers.dev/checkout';
-if(CHECKOUT_URL){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
+const CARD_ENABLED=false; // card payments paused until the new payment provider is live
+if(CHECKOUT_URL&&CARD_ENABLED){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
 async function payByCard(){
   const t=totals();if(!t.items.length)return;
   const b=document.getElementById('btn-card'),old=b.textContent;b.disabled=true;b.textContent='Opening secure payment…';
