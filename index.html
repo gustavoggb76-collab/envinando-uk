@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded',function(){if(!on())return;var it=d
 <div id="cart-items"><p class="cart-empty">You haven't added any wines yet</p></div>
 <div class="cart-total" id="cart-total"></div>
 <button id="cart-discount-btn" onclick="toggleDiscount()" style="display:none;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-size:13px;cursor:pointer;width:100%;margin-bottom:8px;font-weight:600">🏷️ Apply 10% discount</button>
-<div id="card-guest" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810"><div style="font-weight:600;margin-bottom:6px">To pay by card as a guest:</div><input id="card-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="card-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label><p id="card-guest-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div><button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card</button>
+<div id="card-guest" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810"><div style="font-weight:600;margin-bottom:6px">Your details (to pay by card as a guest):</div><input id="card-name" type="text" autocomplete="name" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-email" type="email" autocomplete="email" placeholder="Email (for your order confirmation)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="card-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label><p id="card-guest-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div><button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card</button>
 <p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure card payment to Origin Spain Ltd (trading as envinando). Alcohol sold only to adults aged 18+.</p>
 <button id="btn-whatsapp" onclick="sendWhatsApp()">📱 Send order on WhatsApp</button>
 <button id="btn-close-cart" onclick="closeCart()">Close</button>
@@ -293,7 +293,7 @@ function addLot(btn){const k=btn.dataset.id;if(!cart[k])cart[k]={nombre:btn.data
 function changeQty(key,d){const it=cart[key];if(!it)return;it.qty=Math.max(0,it.qty+d);syncButtons();updateCartCount();renderCart()}
 function syncButtons(){document.querySelectorAll('.btn-add').forEach(b=>{const k=b.dataset.id||b.dataset.nombre,it=cart[k];if(it&&it.qty>0){b.textContent='✓ '+it.qty;b.classList.add('added')}else{b.textContent=b.dataset.id?'+ Add case':'+ Add';b.classList.remove('added')}})}
 function updateCartCount(){const t=Object.values(cart).reduce((s,i)=>s+i.qty,0);document.getElementById('cart-count').textContent=t;const m=document.getElementById('cart-count-mobile');if(m)m.textContent=t}
-function cardGuestUpdate(){try{const g=document.getElementById('card-guest');if(g)g.style.display=(CARD_ENABLED&&!(ACC.c&&ACC.c.complete))?'block':'none'}catch(e){}}
+function cardGuestUpdate(){try{const g=document.getElementById('card-guest');if(g)g.style.display=(CARD_ENABLED&&!(ACC.c&&ACC.c.complete))?'block':'none';const c=ACC.c||{};[['card-name',c.name],['card-email',c.email],['card-phone',c.phone]].forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&!e.value)e.value=x})}catch(e){}}
 function openCart(){closeWine();renderCart();cardGuestUpdate();document.getElementById('cart-overlay').classList.add('open')}
 function closeCart(){document.getElementById('cart-overlay').classList.remove('open')}
 const PROMO={from:Date.parse('2026-11-25T00:00:00Z'),to:Date.parse('2026-12-01T00:00:00Z'),wine:0.15,lot:0.05};
@@ -405,15 +405,15 @@ const CARD_ENABLED=true;
 if(CHECKOUT_URL&&CARD_ENABLED){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
 async function payByCard(){
   const t=totals();if(!t.items.length)return;
-  const guest=!(ACC.c&&ACC.c.complete);let phone='';
-  if(guest){const g=document.getElementById('card-guest'),err=document.getElementById('card-guest-err');g.style.display='block';phone=(document.getElementById('card-phone').value||'').trim();
-    const msg=!/^[+\d][\d\s()-]{6,}$/.test(phone)?'Please enter a phone number for the delivery.':(!document.getElementById('card-adult').checked?'Please confirm you are 18 or over.':'');
+  const guest=!(ACC.c&&ACC.c.complete);let phone='',name='',email='';
+  if(guest){const g=document.getElementById('card-guest'),err=document.getElementById('card-guest-err');g.style.display='block';const v=id=>(document.getElementById(id).value||'').trim();name=v('card-name');email=v('card-email');phone=v('card-phone');
+    const msg=name.length<2?'Please enter your name.':(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'Please enter a valid email address.':(!/^[+\d][\d\s()-]{6,}$/.test(phone)?'Please enter a phone number for the delivery.':(!document.getElementById('card-adult').checked?'Please confirm you are 18 or over.':'')));
     if(msg){err.textContent=msg;err.style.display='block';return}err.style.display='none'}
   const b=document.getElementById('btn-card'),old=b.textContent;b.disabled=true;b.textContent='Opening secure payment…';
   try{
     const items=t.items.map(([k,i])=>i.lot?{id:k,lot:true,qty:i.qty}:{name:i.nombre,qty:i.qty});
     const hh={'Content-Type':'application/json'};if(ACC.token)hh.Authorization='Bearer '+ACC.token;
-    const r=await fetch(CHECKOUT_URL,{method:'POST',headers:hh,body:JSON.stringify({items,discount:!!discountActive,adult:true,phone})});
+    const r=await fetch(CHECKOUT_URL,{method:'POST',headers:hh,body:JSON.stringify({items,discount:!!discountActive,adult:true,phone,name,email})});
     const d=await r.json();if(!r.ok||!d.url)throw new Error(d.error||'Payment could not start');
     location.href=d.url;
   }catch(e){alert('Sorry, the card payment could not be started. Please try again or send your order on WhatsApp.');b.disabled=false;b.textContent=old}

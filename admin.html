@@ -228,7 +228,7 @@ async function loadOrders() {
   $('#olist').innerHTML = `<table><thead><tr><th>Pedido</th><th>Cliente</th><th class="hide-m">Productos</th><th>Estado</th><th class="num">Total</th></tr></thead><tbody>
   ${ORDERS.map(o => { const it = JSON.parse(o.items); return `<tr class="click" data-id="${o.id}">
     <td><b>${o.ref}</b><div class="sub">${fdate(o.created_at)}</div><div class="ch">${CH[o.channel] || o.channel}</div></td>
-    <td>${esc(o.name) || '<span class="sub">Sin datos</span>'}<div class="sub">${esc(o.email)}</div><div class="sub">${esc(addr(o.address).split(', ').slice(-2).join(', '))}</div></td>
+    <td>${esc(o.name) || '<span class="sub">Sin datos</span>'}<div class="sub">${esc(o.email)}</div>${o.status === 'checkout' && o.phone ? `<div class="sub">📞 ${esc(o.phone)}</div>` : ''}<div class="sub">${esc(addr(o.address).split(', ').slice(-2).join(', '))}</div></td>
     <td class="hide-m sub">${it.slice(0, 3).map(i => `${i.qty} × ${esc(i.name)}`).join('<br>')}${it.length > 3 ? `<br>+${it.length - 3} más` : ''}</td>
     <td>${pill(o.status)}</td><td class="num"><b>${gbp(o.total)}</b><div class="sub">${o.bottles} bot.</div></td></tr>`; }).join('')}
   </tbody></table>`;
@@ -249,6 +249,7 @@ function openOrder(o) {
     <div class="full"><label>Dirección</label><input id="e-l1" value="${esc(a.line1)}"></div><div class="full"><input id="e-l2" value="${esc(a.line2)}" placeholder="Línea 2 (opcional)"></div>
     <div><label>Ciudad</label><input id="e-city" value="${esc(a.city)}"></div><div><label>Código postal</label><input id="e-pc" value="${esc(a.postcode)}"></div></div>
     <div class="links" style="margin-top:8px">${wa ? `<a href="https://wa.me/${wa}" target="_blank">📱 WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your envinando order ' + o.ref)}">✉️ Email</a>` : ''}${o.customer_id ? `<a href="#" onclick="openCustomer(${o.customer_id});return false">👤 Ficha del cliente</a>` : ''}</div></div>
+  ${o.status === 'checkout' ? (() => { const first = (o.name || '').split(' ')[0]; const msg = `Hi${first ? ' ' + first : ''}, this is Gustavo from envinando. I saw you started an order (${o.ref}, ${gbp(o.total)}) but the card payment wasn't completed. Did you have any problem, or is there anything I can help with? If you prefer, you can place the order with me here on WhatsApp.`; return `<div class="sec" style="background:#fbefd9;border-radius:8px;padding:10px 12px"><h4>Pago sin terminar · preguntar al cliente</h4>${wa || o.email ? `<div class="links">${wa ? `<a href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank">💬 Preguntar por WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your envinando order ' + o.ref)}&body=${encodeURIComponent(msg)}">✉️ Preguntar por email</a>` : ''}</div><div class="sub" style="margin-top:6px">Apunta el motivo en las notas internas.</div>` : '<div class="sub">Este pedido es antiguo y no tiene datos de contacto.</div>'}</div>`; })() : ''}
   <div class="sec"><h4>Notas internas</h4><textarea id="e-notes" placeholder="Ej.: entregado por el importador, nº de seguimiento…">${esc(o.notes)}</textarea></div>
   <div class="actions"><button class="btn" id="e-save">Guardar cambios</button><span class="sub" id="e-msg"></span></div>`;
   let status = o.status;
