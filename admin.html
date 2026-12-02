@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Panel · envinando UK</title>
+<title>Panel · envinando</title>
 <link rel="icon" href="https://envinando.co.uk/icon-32.png">
 <style>
 :root{--bg:#f9f5ee;--side:#2c1810;--card:#fff;--wine:#8b2c2c;--gold:#d4a853;--txt:#2c1810;--txt2:#6b4c3b;--border:#e8dcc8;--green:#4f8a5f;--amber:#b7791f;--blue:#3b6b9a;--grey:#8a7a6e}
@@ -28,7 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* layout */
 #app{display:none;min-height:100vh}
 nav{position:fixed;top:0;left:0;bottom:0;width:210px;background:var(--side);padding:22px 0;display:flex;flex-direction:column}
-nav .logo{padding:0 20px 22px}
+nav .logo{padding:0 20px 14px}
+.shopsel{display:flex;gap:6px;margin:0 16px 18px;background:rgba(255,255,255,.06);border-radius:8px;padding:4px}.shopsel button{flex:1;border:0;background:transparent;color:#e8dcc8;padding:7px 4px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600}.shopsel button.on{background:var(--gold);color:var(--side)}
 nav a{display:flex;align-items:center;gap:10px;padding:11px 20px;color:#e8dcc8;text-decoration:none;cursor:pointer;border-left:3px solid transparent}
 nav a:hover{background:rgba(255,255,255,.05)}
 nav a.on{background:rgba(255,255,255,.08);border-left-color:var(--gold);color:#fff}
@@ -88,13 +89,13 @@ textarea{min-height:70px;resize:vertical}
 .actions{display:flex;gap:8px;margin-top:10px;align-items:center}
 .links a{color:var(--wine);margin-right:12px;font-size:13px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:99}
-@media(max-width:820px){nav{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:10px;align-items:center}nav .logo{padding:0 12px 0 4px}nav a{padding:8px 10px;border-left:0;border-bottom:2px solid transparent}nav a.on{border-bottom-color:var(--gold)}nav .foot{display:none}main{margin:0;padding:16px}.grid2{grid-template-columns:1fr}.hide-m{display:none}}
+@media(max-width:820px){.shopsel{margin:0 8px}nav{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:10px;align-items:center}nav .logo{padding:0 12px 0 4px}nav a{padding:8px 10px;border-left:0;border-bottom:2px solid transparent}nav a.on{border-bottom-color:var(--gold)}nav .foot{display:none}main{margin:0;padding:16px}.grid2{grid-template-columns:1fr}.hide-m{display:none}}
 </style>
 </head>
 <body>
 <div id="login">
   <div class="box">
-    <div class="logo">en<strong>vinando</strong><small>PANEL UK</small></div>
+    <div class="logo">en<strong>vinando</strong><small>PANEL · UK y ESPAÑA</small></div>
     <div id="l1">
       <label>Tu email de administrador</label>
       <input id="lemail" type="email" autocomplete="email" placeholder="tu@email.com">
@@ -112,11 +113,12 @@ textarea{min-height:70px;resize:vertical}
 
 <div id="app">
   <nav>
-    <div class="logo">en<strong>vinando</strong><small>PANEL UK</small></div>
+    <div class="logo">en<strong>vinando</strong><small id="shoplabel">PANEL UK</small></div>
+    <div class="shopsel"><button data-shop="uk">🇬🇧 .co.uk</button><button data-shop="es">🇪🇸 .es</button></div>
     <a data-v="home" class="on">📊 Resumen</a>
     <a data-v="orders">📦 Pedidos <span class="badge" id="nav-badge" style="display:none"></span></a>
     <a data-v="customers">👥 Clientes</a>
-    <div class="foot"><span id="who"></span><br><a href="https://envinando.co.uk" target="_blank">Ver la web</a> · <a href="#" id="logout">Salir</a></div>
+    <div class="foot"><span id="who"></span><br><a href="https://envinando.co.uk" target="_blank" id="sitelink">Ver la web</a> · <a href="#" id="logout">Salir</a></div>
   </nav>
   <main id="view"></main>
 </div>
@@ -125,11 +127,14 @@ textarea{min-height:70px;resize:vertical}
 <div id="toast"></div>
 
 <script>
-const API = 'https://envinando-checkout.gustavoggb76.workers.dev/admin/api';
+const APIS = {uk: 'https://envinando-checkout.gustavoggb76.workers.dev/admin/api', es: 'https://envinando-es.gustavoggb76.workers.dev/admin/api'};
+const SHOPS = {uk: {label: 'PANEL UK', site: 'https://envinando.co.uk', cc: '44'}, es: {label: 'PANEL ESPAÑA', site: 'https://envinando.es', cc: '34'}};
+let SHOP = (() => { const q = new URLSearchParams(location.search).get('shop'); if (q === 'es' || q === 'uk') return q; const s = localStorage.getItem('env_admin_shop'); return s === 'es' ? 'es' : 'uk'; })();
+let API = APIS[SHOP];
 let TOKEN = localStorage.getItem('env_admin_token') || '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gbp = v => '£' + Number(v || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const gbp = v => SHOP === 'es' ? Number(v || 0).toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €' : '£' + Number(v || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const ST = {checkout:'Pago sin terminar', pending:'Pendiente (WhatsApp)', awaiting:'Pago en proceso', paid:'Pagado', shipped:'Enviado', delivered:'Entregado', cancelled:'Cancelado', failed:'Fallido'};
 const CH = {card:'💳 Tarjeta', whatsapp:'📱 WhatsApp'};
 const pill = s => `<span class="pill st-${s}">${ST[s] || s}</span>`;
@@ -138,7 +143,7 @@ const addr = a => { if (!a) return ''; try { const o = typeof a === 'string' ? J
 function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2500); }
 
 async function api(path, opt = {}) {
-  const r = await fetch(API + path, {...opt, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN, ...(opt.headers || {})}});
+  const r = await fetch((path.startsWith('/login') ? APIS.uk : API) + path, {...opt, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN, ...(opt.headers || {})}});
   if (r.status === 401 && !path.startsWith('/login')) { logout(); throw new Error('Sesión caducada'); }
   if ((r.headers.get('content-type') || '').includes('text/csv')) return r.blob();
   const d = await r.json().catch(() => ({}));
@@ -164,13 +169,16 @@ $('#lbtn2').onclick = async () => {
   $('#lbtn2').disabled = false;
 };
 $('#lback').onclick = e => { e.preventDefault(); $('#l2').style.display = 'none'; $('#l1').style.display = 'block'; $('#lcode').value = ''; };
-function logout() { if (TOKEN) fetch(API + '/logout', {method: 'POST', headers: {Authorization: 'Bearer ' + TOKEN}}).catch(() => {}); TOKEN = ''; localStorage.removeItem('env_admin_token'); $('#app').style.display = 'none'; $('#login').style.display = 'flex'; }
+function logout() { if (TOKEN) fetch(APIS.uk + '/logout', {method: 'POST', headers: {Authorization: 'Bearer ' + TOKEN}}).catch(() => {}); TOKEN = ''; localStorage.removeItem('env_admin_token'); $('#app').style.display = 'none'; $('#login').style.display = 'flex'; }
 $('#logout').onclick = e => { e.preventDefault(); logout(); };
 
 // ---- navigation ----
 let VIEW = 'home';
 document.querySelectorAll('nav a[data-v]').forEach(a => a.onclick = () => go(a.dataset.v));
 function go(v, arg) { VIEW = v; document.querySelectorAll('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v)); closeDrawer(); ({home: home, orders: orders, customers: customers})[v](arg); }
+function setShop(s) { SHOP = s; API = APIS[s]; localStorage.setItem('env_admin_shop', s); document.querySelectorAll('.shopsel button').forEach(b => b.classList.toggle('on', b.dataset.shop === s)); $('#shoplabel').textContent = SHOPS[s].label; $('#sitelink').href = SHOPS[s].site; document.title = 'envinando · ' + SHOPS[s].label.toLowerCase(); }
+document.querySelectorAll('.shopsel button').forEach(b => b.onclick = () => { if (b.dataset.shop === SHOP) return; setShop(b.dataset.shop); go(VIEW); });
+setShop(SHOP);
 function start() { $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#who').textContent = localStorage.getItem('env_admin_email') || ''; go('home'); }
 
 // ---- home ----
@@ -218,7 +226,7 @@ async function orders(st) {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { OF.status = b.dataset.s; orders(); });
   let t; $('#oq').oninput = e => { clearTimeout(t); t = setTimeout(() => { OF.q = e.target.value; loadOrders(); }, 300); };
   $('#och').onchange = e => { OF.channel = e.target.value; loadOrders(); };
-  $('#ocsv').onclick = async () => download(await api('/orders?' + qs({...OF, format: 'csv'})), 'envinando-pedidos.csv');
+  $('#ocsv').onclick = async () => download(await api('/orders?' + qs({...OF, format: 'csv'})), 'envinando-' + SHOP + '-pedidos.csv');
   loadOrders();
 }
 const qs = o => new URLSearchParams(Object.entries(o).filter(([k, v]) => v)).toString();
@@ -237,7 +245,7 @@ async function loadOrders() {
 function openOrder(o) {
   const it = JSON.parse(o.items); const a = o.address ? JSON.parse(o.address) : {};
   const flow = o.channel === 'whatsapp' ? ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] : ['paid', 'shipped', 'delivered', 'cancelled'];
-  const wa = (o.phone || '').replace(/[^\d]/g, '').replace(/^0/, '44');
+  const wa = (o.phone || '').replace(/[^\d]/g, '').replace(/^0/, SHOPS[SHOP].cc).replace(/^([67]\d{8})$/, m => SHOP === 'es' ? '34' + m : m);
   $('#dbody').innerHTML = `<button class="x" onclick="closeDrawer()">×</button>
   <h2>${o.ref}</h2><div class="sub">${fdate(o.created_at)} · ${CH[o.channel]} · ${pill(o.status)}</div>
   <div class="sec"><h4>Estado</h4><div class="stbtns">${flow.map(s => `<button data-s="${s}" class="${o.status === s ? 'on' : ''}">${ST[s]}</button>`).join('')}</div></div>
@@ -248,8 +256,8 @@ function openOrder(o) {
     <div><label>Email</label><input id="e-email" value="${esc(o.email)}"></div><div><label>Teléfono</label><input id="e-phone" value="${esc(o.phone)}"></div>
     <div class="full"><label>Dirección</label><input id="e-l1" value="${esc(a.line1)}"></div><div class="full"><input id="e-l2" value="${esc(a.line2)}" placeholder="Línea 2 (opcional)"></div>
     <div><label>Ciudad</label><input id="e-city" value="${esc(a.city)}"></div><div><label>Código postal</label><input id="e-pc" value="${esc(a.postcode)}"></div></div>
-    <div class="links" style="margin-top:8px">${wa ? `<a href="https://wa.me/${wa}" target="_blank">📱 WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your envinando order ' + o.ref)}">✉️ Email</a>` : ''}${o.customer_id ? `<a href="#" onclick="openCustomer(${o.customer_id});return false">👤 Ficha del cliente</a>` : ''}</div></div>
-  ${o.status === 'checkout' ? (() => { const first = (o.name || '').split(' ')[0]; const msg = `Hi${first ? ' ' + first : ''}, this is Gustavo from envinando. I saw you started an order (${o.ref}, ${gbp(o.total)}) but the card payment wasn't completed. Did you have any problem, or is there anything I can help with? If you prefer, you can place the order with me here on WhatsApp.`; return `<div class="sec" style="background:#fbefd9;border-radius:8px;padding:10px 12px"><h4>Pago sin terminar · preguntar al cliente</h4>${wa || o.email ? `<div class="links">${wa ? `<a href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank">💬 Preguntar por WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your envinando order ' + o.ref)}&body=${encodeURIComponent(msg)}">✉️ Preguntar por email</a>` : ''}</div><div class="sub" style="margin-top:6px">Apunta el motivo en las notas internas.</div>` : '<div class="sub">Este pedido es antiguo y no tiene datos de contacto.</div>'}</div>`; })() : ''}
+    <div class="links" style="margin-top:8px">${wa ? `<a href="https://wa.me/${wa}" target="_blank">📱 WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent((SHOP === 'es' ? 'Tu pedido de envinando ' : 'Your envinando order ') + o.ref)}">✉️ Email</a>` : ''}${o.customer_id ? `<a href="#" onclick="openCustomer(${o.customer_id});return false">👤 Ficha del cliente</a>` : ''}</div></div>
+  ${o.status === 'checkout' ? (() => { const first = (o.name || '').split(' ')[0]; const msg = SHOP === 'es' ? `Hola${first ? ' ' + first : ''}, soy Gustavo de envinando. He visto que empezaste un pedido (${o.ref}, ${gbp(o.total)}) pero el pago no se completó. ¿Tuviste algún problema o te puedo ayudar en algo? Si lo prefieres, puedes hacerme el pedido aquí por WhatsApp.` : `Hi${first ? ' ' + first : ''}, this is Gustavo from envinando. I saw you started an order (${o.ref}, ${gbp(o.total)}) but the card payment wasn't completed. Did you have any problem, or is there anything I can help with? If you prefer, you can place the order with me here on WhatsApp.`; return `<div class="sec" style="background:#fbefd9;border-radius:8px;padding:10px 12px"><h4>Pago sin terminar · preguntar al cliente</h4>${wa || o.email ? `<div class="links">${wa ? `<a href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank">💬 Preguntar por WhatsApp</a>` : ''}${o.email ? `<a href="mailto:${esc(o.email)}?subject=${encodeURIComponent((SHOP === 'es' ? 'Tu pedido de envinando ' : 'Your envinando order ') + o.ref)}&body=${encodeURIComponent(msg)}">✉️ Preguntar por email</a>` : ''}</div><div class="sub" style="margin-top:6px">Apunta el motivo en las notas internas.</div>` : '<div class="sub">Este pedido es antiguo y no tiene datos de contacto.</div>'}</div>`; })() : ''}
   <div class="sec"><h4>Notas internas</h4><textarea id="e-notes" placeholder="Ej.: entregado por el importador, nº de seguimiento…">${esc(o.notes)}</textarea></div>
   <div class="actions"><button class="btn" id="e-save">Guardar cambios</button><span class="sub" id="e-msg"></span></div>`;
   let status = o.status;
@@ -276,7 +284,7 @@ async function customers() {
   <div class="toolbar"><input id="cq" placeholder="Buscar por nombre, email, teléfono, ciudad o código postal…" value="${esc(CQ)}"><button class="btn ghost small" id="ccsv">⬇ Exportar CSV</button></div>
   <div id="clist"><p class="sub">Cargando…</p></div>`;
   let t; $('#cq').oninput = e => { clearTimeout(t); t = setTimeout(() => { CQ = e.target.value; loadCustomers(); }, 300); };
-  $('#ccsv').onclick = async () => download(await api('/customers?' + qs({q: CQ, format: 'csv'})), 'envinando-clientes.csv');
+  $('#ccsv').onclick = async () => download(await api('/customers?' + qs({q: CQ, format: 'csv'})), 'envinando-' + SHOP + '-clientes.csv');
   loadCustomers();
 }
 async function loadCustomers() {
@@ -292,7 +300,7 @@ async function loadCustomers() {
 }
 async function openCustomer(id) {
   const {customer: c, orders: os} = await api('/customers/' + id);
-  const wa = (c.phone || '').replace(/[^\d]/g, '').replace(/^0/, '44');
+  const wa = (c.phone || '').replace(/[^\d]/g, '').replace(/^0/, SHOPS[SHOP].cc).replace(/^([67]\d{8})$/, m => SHOP === 'es' ? '34' + m : m);
   const spent = os.filter(o => ['paid', 'shipped', 'delivered'].includes(o.status)).reduce((s, o) => s + o.total, 0);
   $('#dbody').innerHTML = `<button class="x" onclick="closeDrawer()">×</button>
   <h2>${esc(c.name) || esc(c.email)}</h2><div class="sub">${c.registered ? 'Cuenta registrada' : 'Cliente invitado'} · desde ${fdate(c.created_at).split(' ').slice(0, 2).join(' ')}${c.marketing ? ' · acepta emails de ofertas' : ''}</div>
