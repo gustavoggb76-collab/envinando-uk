@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spanish Wines Delivered in the UK · envinando</title>
-<meta name="description" content="Spanish wines delivered across the UK: 315 wines from Rioja, Ribera del Duero, Rueda, Rías Baixas and more, plus vermouth, Spanish brandy and mixed cases. UK duty &amp; VAT included. Pay by card or WhatsApp.">
+<meta name="description" content="Spanish wines delivered across the UK: 315 wines from Rioja, Ribera del Duero, Rueda, Rías Baixas and more, plus vermouth, Spanish brandy and mixed cases. UK duty &amp; VAT included. Order by WhatsApp.">
 <link rel="canonical" href="https://envinando.co.uk/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#2c1810">
@@ -15,7 +15,7 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://envinando.co.uk/">
 <meta property="og:title" content="envinando · Spanish wines delivered in the UK">
-<meta property="og:description" content="Spanish wines delivered across the UK: 315 wines from Rioja, Ribera del Duero, Rueda, Rías Baixas and more, plus vermouth, Spanish brandy and mixed cases. UK duty &amp; VAT included. Pay by card or WhatsApp.">
+<meta property="og:description" content="Spanish wines delivered across the UK: 315 wines from Rioja, Ribera del Duero, Rueda, Rías Baixas and more, plus vermouth, Spanish brandy and mixed cases. UK duty &amp; VAT included. Order by WhatsApp.">
 <meta property="og:image" content="https://envinando.co.uk/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -220,7 +220,7 @@ a.promo{padding:12px}.pr-img{height:80px}.pr-img img{height:72px}
 <script>(function(){var F=Date.parse('2026-11-25T00:00:00Z'),T=Date.parse('2026-12-01T00:00:00Z');function on(){var n=Date.now();return n>=F&&n<T}
 function tick(){var el=document.getElementById('env-bf');if(!on()){el.style.display='none';return}el.style.display='flex';var d=T-Date.now(),dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5),mm=Math.floor(d%36e5/6e4);document.getElementById('bf-cd').textContent=(dd?dd+'d ':'')+hh+'h '+mm+'m'}
 tick();setInterval(tick,30000);
-document.addEventListener('DOMContentLoaded',function(){if(!on())return;var it=document.querySelector('.intro');if(it)it.innerHTML='Tap any wine to read about it. Prices shown are per bottle when you buy 6 of the same wine (3–5 bottles: +3%; 1–2 bottles: +5%). <strong>Black Friday: 15% off every wine and brandy and 5% off mixed cases, applied automatically in My selection</strong> until Monday 30 November. Pay by card or send your order on WhatsApp. All prices include UK duty and VAT. <strong>Free delivery on orders of £150 or more</strong>; below that, delivery is £10.80 per box of 6 bottles.';var k=document.querySelector('#env-hero .eh-kick');if(k)k.innerHTML='<span style="background:#111;color:#e9c77d;padding:4px 10px;border-radius:4px;letter-spacing:.2em">Black Friday · 15% off</span>'})})();</script>
+document.addEventListener('DOMContentLoaded',function(){if(!on())return;var it=document.querySelector('.intro');if(it)it.innerHTML='Tap any wine to read about it. Prices shown are per bottle when you buy 6 of the same wine (3–5 bottles: +3%; 1–2 bottles: +5%). <strong>Black Friday: 15% off every wine and brandy and 5% off mixed cases, applied automatically in My selection</strong> until Monday 30 November. Send your order on WhatsApp. All prices include UK duty and VAT. <strong>Free delivery on orders of £150 or more</strong>; below that, delivery is £10.80 per box of 6 bottles.';var k=document.querySelector('#env-hero .eh-kick');if(k)k.innerHTML='<span style="background:#111;color:#e9c77d;padding:4px 10px;border-radius:4px;letter-spacing:.2em">Black Friday · 15% off</span>'})})();</script>
 <!-- envinando black friday: end -->
 <!-- envinando hero: start -->
 <style id="env-hero-css">
@@ -454,7 +454,7 @@ function wslug(t){return t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLo
 (function(){try{const q=new URLSearchParams(location.search).get('wine');if(!q)return;const sl=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const i=W.findIndex(w=>sl(w.n)===q);if(i<0)return;const c=document.querySelector('.wine-card[data-i="'+i+'"]');if(c)c.scrollIntoView({block:'center'});setTimeout(()=>openWine(i),300)}catch(e){}})();
 // ---- Card payment (via the envinando worker) ----
 const CHECKOUT_URL='https://envinando-checkout.gustavoggb76.workers.dev/checkout';
-const CARD_ENABLED=true;
+const CARD_ENABLED=false; // tarjeta oculta hasta tener la clave real de Dojo
 if(CHECKOUT_URL&&CARD_ENABLED){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
 async function payByCard(){
   const t=totals();if(!t.items.length)return;
