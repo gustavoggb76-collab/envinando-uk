@@ -299,6 +299,7 @@ a.promo{padding:12px}.pr-img{height:80px}.pr-img img{height:72px}
 <div id="card-guest" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810"><div style="font-weight:600;margin-bottom:6px">Your details (to pay by card as a guest):</div><input id="card-name" type="text" autocomplete="name" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-email" type="email" autocomplete="email" placeholder="Email (for your order confirmation)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="card-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label><p id="card-guest-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div><button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card</button>
 <p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure card payment to Origin Spain Ltd (trading as envinando). Alcohol sold only to adults aged 18+.</p>
 <button id="btn-whatsapp" onclick="sendWhatsApp()">📱 Send order on WhatsApp</button>
+<p id="bank-note" style="font-size:12px;color:var(--txt2);margin:6px 0 10px;text-align:center;line-height:1.4">💷 Payment by <b>bank transfer</b>: send your order on WhatsApp and we'll reply with our bank details. Your order is dispatched once payment is received.</p>
 <button id="btn-close-cart" onclick="closeCart()">Close</button>
 </div>
 </div>
@@ -456,7 +457,7 @@ function wslug(t){return t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLo
 (function(){try{const q=new URLSearchParams(location.search).get('wine');if(!q)return;const sl=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const i=W.findIndex(w=>sl(w.n)===q);if(i<0)return;const c=document.querySelector('.wine-card[data-i="'+i+'"]');if(c)c.scrollIntoView({block:'center'});setTimeout(()=>openWine(i),300)}catch(e){}})();
 // ---- Card payment (via the envinando worker) ----
 const CHECKOUT_URL='https://envinando-checkout.gustavoggb76.workers.dev/checkout';
-const CARD_ENABLED=true;
+const CARD_ENABLED=false;
 if(CHECKOUT_URL&&CARD_ENABLED){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
 async function payByCard(){
   const t=totals();if(!t.items.length)return;
