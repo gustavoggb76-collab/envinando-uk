@@ -181,17 +181,18 @@ document.querySelectorAll('nav a[data-v]').forEach(a => a.onclick = () => go(a.d
 const CAPPLIES = {wines: 'Vinos sueltos', lots: 'Cajas mixtas', all: 'Todo el pedido'};
 const cday = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: '2-digit'}) : '';
 async function codes() {
-  if (SHOP !== 'uk') { $('#view').innerHTML = `<h1>Códigos de descuento</h1><div class="empty">De momento los códigos solo están activos en envinando.co.uk. Cambia a 🇬🇧 .co.uk arriba a la izquierda.</div>`; return; }
+  const CUR = SHOP === 'es' ? '€' : '£';
   $('#view').innerHTML = `<h1>Códigos de descuento</h1>
   <p class="sub" style="margin-top:-6px">El cliente escribe el código en el carrito. Sustituye al 5 % de bienvenida y a las promociones por fechas; no se suman.</p>
+  ${SHOP === 'es' ? '<div style="background:#fff7e6;border:1px solid #f0d9a8;border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0">⚠️ En envinando.es la casilla de código está <b>apagada</b> en la web: puedes preparar códigos aquí, pero los clientes no podrán usarlos hasta que se active (y se quite el 5 % de bienvenida).</div>' : ''}
   <div class="card" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin:14px 0 20px">
     <b>Nuevo código</b>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px">
       <label class="sub">Código<input id="nc-code" placeholder="NEWYEAR" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;text-transform:uppercase"></label>
-      <label class="sub">Tipo<select id="nc-kind" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"><option value="pct">% de descuento</option><option value="fixed">Importe fijo (£)</option></select></label>
+      <label class="sub">Tipo<select id="nc-kind" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"><option value="pct">% de descuento</option><option value="fixed">Importe fijo (${CUR})</option></select></label>
       <label class="sub">Valor<input id="nc-value" type="number" step="0.01" min="0" placeholder="10" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
       <label class="sub">Se aplica a<select id="nc-applies" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"><option value="wines">Vinos sueltos</option><option value="all">Todo el pedido</option><option value="lots">Cajas mixtas</option></select></label>
-      <label class="sub">Pedido mínimo (£)<input id="nc-min" type="number" step="0.01" min="0" placeholder="Sin mínimo" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub">Pedido mínimo (${CUR})<input id="nc-min" type="number" step="0.01" min="0" placeholder="Sin mínimo" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
       <label class="sub">Desde<input id="nc-starts" type="date" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
       <label class="sub">Hasta (incluido)<input id="nc-ends" type="date" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
       <label class="sub">Usos máximos<input id="nc-max" type="number" min="1" step="1" placeholder="Ilimitado" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
