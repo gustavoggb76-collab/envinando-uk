@@ -298,8 +298,20 @@ a.promo{padding:12px}.pr-img{height:80px}.pr-img img{height:72px}
 <button id="cart-discount-btn" onclick="toggleDiscount()" style="display:none;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-size:13px;cursor:pointer;width:100%;margin-bottom:8px;font-weight:600">🏷️ Apply 5% discount</button><div id="code-box" style="display:none;margin:0 0 8px"><div id="code-form" style="display:flex;gap:6px"><input id="code-in" type="text" placeholder="Discount code" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')applyCode()" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;text-transform:uppercase"><button onclick="applyCode()" style="background:var(--bg2);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">Apply</button></div><div id="code-on" style="display:none;justify-content:space-between;align-items:center;background:#eef6f0;border:1px solid #cfe5d6;border-radius:6px;padding:8px 10px;font-size:13px;color:#2f6b45"><span id="code-on-txt"></span><a href="#" onclick="removeCode();return false" style="color:#2f6b45;font-size:12px">Remove</a></div><div id="code-msg" style="display:none;font-size:12px;color:#b03a2e;margin-top:4px"></div></div>
 <div id="card-guest" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810"><div style="font-weight:600;margin-bottom:6px">Your details (to pay by card as a guest):</div><input id="card-name" type="text" autocomplete="name" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-email" type="email" autocomplete="email" placeholder="Email (for your order confirmation)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="card-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label><p id="card-guest-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div><button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card</button>
 <p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure card payment to Origin Spain Ltd (trading as envinando). Alcohol sold only to adults aged 18+.</p>
-<button id="btn-whatsapp" onclick="sendWhatsApp()">📱 Send order on WhatsApp</button>
-<p id="bank-note" style="font-size:12px;color:var(--txt2);margin:6px 0 10px;text-align:center;line-height:1.4">💷 Payment by <b>bank transfer</b>: send your order on WhatsApp and we'll reply with our bank details. Your order is dispatched once payment is received.</p>
+<div id="bt-box" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810">
+<div id="bt-known" style="display:none"><div style="font-weight:600;margin-bottom:4px">Delivery to:</div><div id="bt-known-txt" style="line-height:1.4"></div><a href="#" onclick="openAccount();return false" style="font-size:12px">Change details</a></div>
+<div id="bt-form"><div style="font-weight:600;margin-bottom:6px">Your delivery details:</div>
+<input id="bt-name" type="text" autocomplete="name" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px">
+<input id="bt-email" type="email" autocomplete="email" placeholder="Email (we'll send your order and payment details)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px">
+<input id="bt-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px">
+<input id="bt-line1" type="text" autocomplete="address-line1" placeholder="Address" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px">
+<input id="bt-line2" type="text" autocomplete="address-line2" placeholder="Address line 2 (optional)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px">
+<div style="display:flex;gap:8px"><input id="bt-city" type="text" autocomplete="address-level2" placeholder="Town / city" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="bt-postcode" type="text" autocomplete="postal-code" placeholder="Postcode" style="flex:0 0 38%;text-transform:uppercase;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"></div>
+<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="bt-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label></div>
+<p id="bt-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div>
+<button id="btn-transfer" onclick="placeTransfer()" style="display:none;width:100%;padding:13px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:6px">🏦 Place order · pay by bank transfer</button>
+<p id="bt-note" style="display:none;font-size:12px;color:var(--txt2);margin:0 0 12px;text-align:center;line-height:1.4">You'll get an email straight away with your order, our bank details and a <b>Pay</b> button. We dispatch as soon as your payment arrives.</p>
+<button id="btn-whatsapp" onclick="sendWhatsApp()" style="background:transparent;color:#1a8f4a;border:1px solid #25d366;padding:9px;font-size:13px">📱 Prefer to chat? Send your order on WhatsApp</button>
 <button id="btn-close-cart" onclick="closeCart()">Close</button>
 </div>
 </div>
@@ -320,7 +332,7 @@ function changeQty(key,d){const it=cart[key];if(!it)return;it.qty=Math.max(0,it.
 function syncButtons(){document.querySelectorAll('.btn-add').forEach(b=>{const k=b.dataset.id||b.dataset.nombre,it=cart[k];if(it&&it.qty>0){b.textContent='✓ '+it.qty;b.classList.add('added')}else{b.textContent=b.dataset.id?'+ Add case':'+ Add';b.classList.remove('added')}})}
 function updateCartCount(){const t=Object.values(cart).reduce((s,i)=>s+i.qty,0);document.getElementById('cart-count').textContent=t;const m=document.getElementById('cart-count-mobile');if(m)m.textContent=t}
 function cardGuestUpdate(){try{const g=document.getElementById('card-guest');if(g)g.style.display=(CARD_ENABLED&&!(ACC.c&&ACC.c.complete))?'block':'none';const c=ACC.c||{};[['card-name',c.name],['card-email',c.email],['card-phone',c.phone]].forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&!e.value)e.value=x})}catch(e){}}
-function openCart(){closeWine();renderCart();cardGuestUpdate();document.getElementById('cart-overlay').classList.add('open')}
+function openCart(){closeWine();renderCart();cardGuestUpdate();btUpdate();document.getElementById('cart-overlay').classList.add('open')}
 function closeCart(){document.getElementById('cart-overlay').classList.remove('open')}
 const PROMO={from:Date.parse('2026-11-25T00:00:00Z'),to:Date.parse('2026-12-01T00:00:00Z'),wine:0.15,lot:0.05};
 function promoNow(){const t=Date.now();return t>=PROMO.from&&t<PROMO.to?PROMO:null}
@@ -351,7 +363,7 @@ function totals(){
 function row(l,v,c){return `<div style="display:flex;justify-content:space-between;font-size:13px;color:${c||'var(--txt2)'}"><span>${l}</span><span>${v}</span></div>`}
 function unitNote(i){if(i.lot)return i.ano;const u=unitFor(i.precio,i.qty);return `${i.ano} · ${gbp(u)}/bottle`+(i.qty<6?` <span style="color:#5a9e6f">(${gbp(i.precio)} in 6s)</span>`:'')}
 function renderCart(){
-  const t=totals(),el=document.getElementById('cart-items'),db=document.getElementById('cart-discount-btn');
+  setTimeout(btUpdate,0);const t=totals(),el=document.getElementById('cart-items'),db=document.getElementById('cart-discount-btn');
   if(!t.items.length){el.innerHTML='<p class="cart-empty">You haven\'t added any wines yet</p>';document.getElementById('cart-total').innerHTML='';db.style.display='none';document.getElementById('code-box').style.display='none';return}
   el.innerHTML=t.items.map(([k,item])=>{
     const ke=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
@@ -459,6 +471,37 @@ function wslug(t){return t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLo
 const CHECKOUT_URL='https://envinando-checkout.gustavoggb76.workers.dev/checkout';
 const CARD_ENABLED=false;
 if(CHECKOUT_URL&&CARD_ENABLED){document.getElementById('btn-card').style.display='block';document.getElementById('card-note').style.display='block'}
+function btUpdate(){try{
+  const has=totals().items.length>0,c=ACC.c||{},known=!!(ACC.c&&ACC.c.complete);
+  ['bt-box','btn-transfer','bt-note'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display=has?'block':'none'});
+  document.getElementById('bt-known').style.display=known?'block':'none';
+  document.getElementById('bt-form').style.display=known?'none':'block';
+  if(known)document.getElementById('bt-known-txt').innerHTML=esc(c.name)+'<br>'+esc([c.line1,c.line2,c.city,c.postcode].filter(Boolean).join(', '))+'<br>'+esc(c.phone||'')+' · '+esc(c.email||'');
+  [['bt-name',c.name],['bt-email',c.email],['bt-phone',c.phone],['bt-line1',c.line1],['bt-line2',c.line2],['bt-city',c.city],['bt-postcode',c.postcode]].forEach(([i,x])=>{const e=document.getElementById(i);if(e&&x&&!e.value)e.value=x});
+}catch(e){}}
+async function placeTransfer(){
+  const t=totals();if(!t.items.length)return;
+  const known=!!(ACC.c&&ACC.c.complete),err=document.getElementById('bt-err');
+  const v=id=>(document.getElementById(id).value||'').trim();
+  const f={name:v('bt-name'),email:v('bt-email'),phone:v('bt-phone'),line1:v('bt-line1'),line2:v('bt-line2'),city:v('bt-city'),postcode:v('bt-postcode').toUpperCase(),adult:document.getElementById('bt-adult').checked};
+  if(!known){
+    const msg=f.name.length<2?'Please enter your name.':(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)?'Please enter a valid email address.':(!/^[+\d][\d\s()-]{6,}$/.test(f.phone)?'Please enter a phone number for the delivery.':(!f.line1||!f.city?'Please enter your delivery address.':(!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(f.postcode)?'Please enter a valid UK postcode.':(!f.adult?'Please confirm you are 18 or over.':'')))));
+    if(msg){err.textContent=msg;err.style.display='block';return}}
+  err.style.display='none';
+  const b=document.getElementById('btn-transfer'),old=b.textContent;b.disabled=true;b.textContent='Placing your order…';
+  try{
+    const items=t.items.map(([k,i])=>i.lot?{id:k,lot:true,qty:i.qty}:{name:i.nombre,qty:i.qty});
+    const hh={'Content-Type':'application/json'};if(ACC.token)hh.Authorization='Bearer '+ACC.token;
+    const r=await fetch(API_BASE+'/order/transfer',{method:'POST',headers:hh,body:JSON.stringify(Object.assign({items,discount:!!discountActive,code:CODE?CODE.code:''},f))});
+    const d=await r.json();if(!r.ok||!d.ref)throw new Error(d.error||'The order could not be placed');
+    for(const k of Object.keys(cart))delete cart[k];
+    try{CODE=null;sessionStorage.removeItem('env_code')}catch(e){}
+    discountActive=false;syncButtons();updateCartCount();renderCart();
+    ['bt-box','btn-transfer','bt-note'].forEach(i=>document.getElementById(i).style.display='none');
+    document.getElementById('cart-items').innerHTML=`<div style="background:#eef6f0;border:1px solid #cfe5d6;border-radius:10px;padding:16px;color:#2c1810;font-size:14px;line-height:1.5"><div style="font-size:18px;font-weight:bold;color:#2f6b45;margin-bottom:6px">✓ Order ${esc(d.ref)} placed</div>Thank you! ${d.mailed?`We've emailed <b>${esc(d.email)}</b> with your order and our bank details.`:'We will email you our bank details shortly.'}<br>Please transfer <b>${gbp(d.total)}</b> using <b>${esc(d.ref)}</b> as the reference.<a href="${d.pay}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#8b2c2c;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:12px">Pay ${gbp(d.total)} now</a></div>`;
+  }catch(e){err.textContent=e.message||'Sorry, something went wrong. Please try again or send your order on WhatsApp.';err.style.display='block'}
+  b.disabled=false;b.textContent=old;
+}
 async function payByCard(){
   const t=totals();if(!t.items.length)return;
   const guest=!(ACC.c&&ACC.c.complete);let phone='',name='',email='';
@@ -547,7 +590,7 @@ async function accSaveForm(e){
   const body={name:f.name.value,phone:f.phone.value,line1:f.line1.value,line2:f.line2.value,city:f.city.value,postcode:f.postcode.value,adult:f.adult.checked,marketing:f.marketing.checked};
   try{const d=await accApi('/me',{method:'PUT',body});ACC.c=d.customer;accSave();accUpdate();accDone()}catch(err){accErr(err.message);b.disabled=false}
 }
-const ACC_ST={pending:'Awaiting payment',awaiting:'Payment processing',paid:'Paid',shipped:'On its way',delivered:'Delivered',cancelled:'Cancelled'};
+const ACC_ST={pending:'Awaiting payment',transfer:'Awaiting bank transfer',awaiting:'Payment processing',paid:'Paid',shipped:'On its way',delivered:'Delivered',cancelled:'Cancelled'};
 async function accView(){
   const c=ACC.c||{};
   accBody(`<h2>My account</h2>

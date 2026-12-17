@@ -67,7 +67,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .sub{font-size:12px;color:var(--txt2)}
 .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
 .st-paid{background:#e3f0e6;color:var(--green)}.st-shipped{background:#e2ecf5;color:var(--blue)}.st-delivered{background:#e9e4f2;color:#5b4b8a}
-.st-pending,.st-awaiting{background:#fbefd9;color:var(--amber)}.st-cancelled,.st-failed{background:#f3e2e2;color:var(--wine)}.st-checkout{background:#eee;color:var(--grey)}
+.st-pending,.st-transfer,.st-awaiting{background:#fbefd9;color:var(--amber)}.st-cancelled,.st-failed{background:#f3e2e2;color:var(--wine)}.st-checkout{background:#eee;color:var(--grey)}
 .ch{font-size:12px}
 .empty{padding:40px;text-align:center;color:var(--txt2);background:#fff;border:1px dashed var(--border);border-radius:10px}
 /* drawer */
@@ -136,8 +136,8 @@ let TOKEN = localStorage.getItem('env_admin_token') || '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp = v => SHOP === 'es' ? Number(v || 0).toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €' : '£' + Number(v || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const ST = {checkout:'Pago sin terminar', pending:'Pendiente (WhatsApp)', awaiting:'Pago en proceso', paid:'Pagado', shipped:'Enviado', delivered:'Entregado', cancelled:'Cancelado', failed:'Fallido'};
-const CH = {card:'💳 Tarjeta', whatsapp:'📱 WhatsApp'};
+const ST = {checkout:'Pago sin terminar', pending:'Pendiente (WhatsApp)', transfer:'Esperando transferencia', awaiting:'Pago en proceso', paid:'Pagado', shipped:'Enviado', delivered:'Entregado', cancelled:'Cancelado', failed:'Fallido'};
+const CH = {card:'💳 Tarjeta', whatsapp:'📱 WhatsApp', transfer:'🏦 Transferencia'};
 const pill = s => `<span class="pill st-${s}">${ST[s] || s}</span>`;
 const fdate = s => { if (!s) return ''; const d = new Date(s.replace(' ', 'T') + 'Z'); return d.toLocaleDateString('es-ES', {day:'2-digit', month:'short'}) + ' ' + d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}); };
 const addr = a => { if (!a) return ''; try { const o = typeof a === 'string' ? JSON.parse(a) : a; return [o.line1, o.line2, o.city, o.postcode].filter(Boolean).join(', '); } catch { return ''; } };
@@ -266,7 +266,7 @@ function badge(n) { const b = $('#nav-badge'); b.textContent = n; b.style.displa
 let OF = {status: 'active', channel: '', q: ''}, ORDERS = [];
 async function orders(st) {
   if (st) OF.status = st;
-  const tabs = [['active', 'Todos'], ['pending', 'Pendientes'], ['paid', 'Por enviar'], ['shipped', 'Enviados'], ['delivered', 'Entregados'], ['cancelled', 'Cancelados'], ['checkout', 'Pago sin terminar'], ['all', 'Todo']];
+  const tabs = [['active', 'Todos'], ['pending', 'Pendientes'], ['transfer', 'Esperando transferencia'], ['paid', 'Por enviar'], ['shipped', 'Enviados'], ['delivered', 'Entregados'], ['cancelled', 'Cancelados'], ['checkout', 'Pago sin terminar'], ['all', 'Todo']];
   $('#view').innerHTML = `<h1>Pedidos</h1>
   <div class="tabs">${tabs.map(([k, l]) => `<button data-s="${k}" class="${OF.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   <div class="toolbar"><input id="oq" placeholder="Buscar por nº, nombre, email, teléfono, dirección o vino…" value="${esc(OF.q)}">
@@ -295,7 +295,7 @@ async function loadOrders() {
 }
 function openOrder(o) {
   const it = JSON.parse(o.items); const a = o.address ? JSON.parse(o.address) : {};
-  const flow = o.channel === 'whatsapp' ? ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] : ['paid', 'shipped', 'delivered', 'cancelled'];
+  const flow = o.channel === 'transfer' ? ['transfer', 'paid', 'shipped', 'delivered', 'cancelled'] : o.channel === 'whatsapp' ? ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] : ['paid', 'shipped', 'delivered', 'cancelled'];
   const wa = (o.phone || '').replace(/[^\d]/g, '').replace(/^0/, SHOPS[SHOP].cc).replace(/^([67]\d{8})$/, m => SHOP === 'es' ? '34' + m : m);
   $('#dbody').innerHTML = `<button class="x" onclick="closeDrawer()">×</button>
   <h2>${o.ref}</h2><div class="sub">${fdate(o.created_at)} · ${CH[o.channel]} · ${pill(o.status)}</div>

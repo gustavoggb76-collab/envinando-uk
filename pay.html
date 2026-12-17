@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pay your order · envinando</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--bg2:#2c1810;--gold:#8b2c2c;--accent:#d4a853;--txt2:#6b4c3b;--border:#e8dcc8}
+*{box-sizing:border-box}
+body{margin:0;background:#f9f5ee;color:#2c1810;font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+.wrap{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.logo{font-family:Georgia,serif;font-size:26px;color:#2c1810;text-decoration:none}
+.logo small{font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:var(--gold);margin-left:4px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:22px;margin:0 0 6px}
+.amount{font-size:34px;font-weight:bold;color:var(--gold);margin:6px 0 2px}
+.sub{color:var(--txt2);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f1e8d9}
+.row:first-child{border-top:none}
+.k{color:var(--txt2);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.v{font-size:18px;font-weight:bold;font-family:"Courier New",monospace;word-break:break-all}
+.copy{flex-shrink:0;background:var(--bg2);color:#fff;border:none;border-radius:6px;padding:8px 12px;font-size:13px;cursor:pointer}
+.copy.ok{background:#2f6b45}
+.ref{background:#fff6e5;border:1px solid #f0d9a8;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+.steps{padding-left:20px;margin:8px 0 0;font-size:14px}
+.steps li{margin:4px 0}
+.paid{background:#eef6f0;border:1px solid #cfe5d6;color:#2f6b45;border-radius:10px;padding:16px;font-size:16px}
+.items{font-size:13px;color:var(--txt2);margin:10px 0 0;padding:0;list-style:none}
+a{color:var(--gold)}
+.wa{display:block;text-align:center;margin-top:14px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="logo" href="/">en<b>vinando</b><small>UK</small></a>
+<div id="app" class="card"><p class="sub">Loading your order…</p></div>
+<p class="sub" style="text-align:center;margin-top:18px">envinando is a trading name of Origin Spain Ltd · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p>
+</div>
+<script>
+const API='https://envinando-checkout.gustavoggb76.workers.dev';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+Number(n).toFixed(2);
+const app=document.getElementById('app');
+function copyBtn(val,l='Copy'){return `<button class="copy" data-v="${esc(val)}" data-l="${l}" onclick="copyIt(this)">${l}</button>`}
+async function copyIt(b){const v=b.dataset.v;try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}b.textContent='Copied ✓';b.classList.add('ok');setTimeout(()=>{b.textContent=b.dataset.l;b.classList.remove('ok')},2000)}
+(async()=>{
+  const q=new URLSearchParams(location.search),ref=q.get('ref')||'',k=q.get('k')||'';
+  try{
+    const r=await fetch(API+'/order/pay?ref='+encodeURIComponent(ref)+'&k='+encodeURIComponent(k));
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Order not found');
+    const items=`<ul class="items">${d.items.map(i=>`<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul>`;
+    if(['paid','shipped','delivered'].includes(d.status)){app.innerHTML=`<h1>Order ${esc(d.ref)}</h1><div class="paid">✓ We have received your payment of <b>${gbp(d.total)}</b>. Thank you! We will contact you shortly to arrange delivery.</div>${items}`;return}
+    if(['cancelled','failed'].includes(d.status)){app.innerHTML=`<h1>Order ${esc(d.ref)}</h1><p>This order has been cancelled. Please <a href="https://wa.me/447561380793">message us on WhatsApp</a> if you have any questions.</p>`;return}
+    let bank;
+    if(d.bank){const b=d.bank;const row=(k,v)=>`<div class="row"><div><div class="k">${k}</div><div class="v">${esc(v)}</div></div>${copyBtn(v)}</div>`;
+      bank=`<div style="margin-top:14px">${row('Account name',b.holder)}${row('Sort code',b.sort)}${row('Account number',b.account)}${b.iban?row('IBAN',b.iban):''}${row('Reference',d.ref)}</div>
+      ${b.bank?`<p class="sub" style="margin:4px 0 0">Bank: ${esc(b.bank)}</p>`:''}
+      <div class="ref">⚠️ Please use <b>${esc(d.ref)}</b> as the payment reference so we can match your payment.</div>
+      <ol class="steps"><li>Open your banking app and choose <b>Pay someone new</b>.</li><li>Copy the details above into it.</li><li>Send <b>${gbp(d.total)}</b> with the reference <b>${esc(d.ref)}</b>.</li></ol>`}
+    else bank=`<div class="ref">We will email you our bank details shortly.</div>`;
+    app.innerHTML=`<h1>${d.name?esc(d.name)+', thank':'Thank'} you for your order</h1><div class="sub">Order ${esc(d.ref)} · pay by bank transfer</div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="amount">${gbp(d.total)}</div>${copyBtn(Number(d.total).toFixed(2),'Copy amount')}</div>
+      ${bank}${items}<p class="sub" style="margin-top:14px">We dispatch your order as soon as the payment reaches our account, and we will email you when it does.</p>
+      <a class="wa" href="https://wa.me/447561380793?text=${encodeURIComponent('Hi! Question about my order '+d.ref)}">Questions? Message us on WhatsApp</a>`;
+  }catch(e){app.innerHTML=`<h1>Order not found</h1><p>Please check the link in your email, or <a href="https://wa.me/447561380793">message us on WhatsApp</a>.</p>`}
+})();
+</script>
+</body>
+</html>
