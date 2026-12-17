@@ -295,7 +295,7 @@ a.promo{padding:12px}.pr-img{height:80px}.pr-img img{height:72px}
 <h2>🛒 My selection</h2>
 <div id="cart-items"><p class="cart-empty">You haven't added any wines yet</p></div>
 <div class="cart-total" id="cart-total"></div>
-<button id="cart-discount-btn" onclick="toggleDiscount()" style="display:none;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-size:13px;cursor:pointer;width:100%;margin-bottom:8px;font-weight:600">🏷️ Apply 5% discount</button>
+<button id="cart-discount-btn" onclick="toggleDiscount()" style="display:none;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-size:13px;cursor:pointer;width:100%;margin-bottom:8px;font-weight:600">🏷️ Apply 5% discount</button><div id="code-box" style="display:none;margin:0 0 8px"><div id="code-form" style="display:flex;gap:6px"><input id="code-in" type="text" placeholder="Discount code" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter')applyCode()" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;text-transform:uppercase"><button onclick="applyCode()" style="background:var(--bg2);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">Apply</button></div><div id="code-on" style="display:none;justify-content:space-between;align-items:center;background:#eef6f0;border:1px solid #cfe5d6;border-radius:6px;padding:8px 10px;font-size:13px;color:#2f6b45"><span id="code-on-txt"></span><a href="#" onclick="removeCode();return false" style="color:#2f6b45;font-size:12px">Remove</a></div><div id="code-msg" style="display:none;font-size:12px;color:#b03a2e;margin-top:4px"></div></div>
 <div id="card-guest" style="display:none;margin:0 0 8px;padding:10px 12px;border:1px solid #e8dcc8;border-radius:8px;background:#fffaf2;font-size:13px;color:#2c1810"><div style="font-weight:600;margin-bottom:6px">Your details (to pay by card as a guest):</div><input id="card-name" type="text" autocomplete="name" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-email" type="email" autocomplete="email" placeholder="Email (for your order confirmation)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><input id="card-phone" type="tel" autocomplete="tel" placeholder="Phone number (for the delivery)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9c9ad;border-radius:6px;font-size:14px;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="card-adult" style="margin-top:2px"> <span>I confirm I am 18 or over. ID may be checked on delivery.</span></label><p id="card-guest-err" style="display:none;color:#8b2c2c;margin:6px 0 0;font-weight:600"></p></div><button id="btn-card" onclick="payByCard()" style="display:none;width:100%;padding:12px;border:none;border-radius:6px;background:#2c1810;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">💳 Pay by card</button>
 <p id="card-note" style="display:none;font-size:11px;color:var(--txt2);margin:-2px 0 10px;text-align:center">Secure card payment to Origin Spain Ltd (trading as envinando). Alcohol sold only to adults aged 18+.</p>
 <button id="btn-whatsapp" onclick="sendWhatsApp()">📱 Send order on WhatsApp</button>
@@ -324,6 +324,16 @@ function closeCart(){document.getElementById('cart-overlay').classList.remove('o
 const PROMO={from:Date.parse('2026-11-25T00:00:00Z'),to:Date.parse('2026-12-01T00:00:00Z'),wine:0.15,lot:0.05};
 function promoNow(){const t=Date.now();return t>=PROMO.from&&t<PROMO.to?PROMO:null}
 let discountActive=false;
+let CODE=null;try{CODE=JSON.parse(sessionStorage.getItem('env_code')||'null')}catch(e){}
+function codeLabel(c){return c.kind==='pct'?('−'+(+c.value)+'%'):('−'+gbp(c.value))}
+function codeDisc(wines,lots){if(!CODE)return null;if(CODE.min&&r2(wines+lots)<CODE.min)return{disc:0,short:r2(CODE.min-wines-lots)};const base=CODE.applies==='wines'?wines:(CODE.applies==='lots'?lots:r2(wines+lots));const d=CODE.kind==='pct'?r2(base*CODE.value/100):Math.min(CODE.value,base);return{disc:r2(d)}}
+function codeMsg(t){const m=document.getElementById('code-msg');if(!m)return;m.textContent=t||'';m.style.display=t?'block':'none'}
+async function applyCode(){const v=(document.getElementById('code-in').value||'').trim().toUpperCase();if(!v)return;codeMsg('');
+  try{const r=await fetch(API_BASE+'/code/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:v})});const d=await r.json();
+    if(!r.ok||!d.code){codeMsg(d.error||'This code is not valid.');return}
+    CODE=d.code;try{sessionStorage.setItem('env_code',JSON.stringify(CODE))}catch(e){}discountActive=false;document.getElementById('code-in').value='';renderCart()}
+  catch(e){codeMsg('We could not check the code. Please try again.')}}
+function removeCode(){CODE=null;try{sessionStorage.removeItem('env_code')}catch(e){}codeMsg('');renderCart()}
 function toggleDiscount(){discountActive=!discountActive;renderCart()}
 function itemTotal(i){return i.lot?r2(i.precio*i.qty):lineFor(i.precio,i.qty)}
 function totals(){
@@ -331,28 +341,33 @@ function totals(){
   let wines=0,lots=0,bottles=0,lotBoxes=0;
   items.forEach(([k,i])=>{const t=itemTotal(i);if(i.lot){lots+=t;lotBoxes+=i.qty}else{wines+=t;bottles+=i.qty}});
   wines=r2(wines);lots=r2(lots);
-  const pr=promoNow();const disc=pr?r2(r2(wines*pr.wine)+r2(lots*pr.lot)):(discountActive?r2(wines*0.05):0);
+  const cd=codeDisc(wines,lots);const pr=promoNow();const disc=cd?cd.disc:(pr?r2(r2(wines*pr.wine)+r2(lots*pr.lot)):(discountActive?r2(wines*0.05):0));
   const goods=r2(wines-disc+lots);
   const boxes=lotBoxes+Math.ceil(bottles/BOX_SIZE);
   const shipping=goods>=FREE_FROM?0:r2(boxes*BOX_PRICE);
-  return {items,wines,lots,disc,goods,boxes,shipping,total:r2(goods+shipping)}
+  return {items,wines,lots,disc,goods,boxes,shipping,total:r2(goods+shipping),cd}
 }
 function row(l,v,c){return `<div style="display:flex;justify-content:space-between;font-size:13px;color:${c||'var(--txt2)'}"><span>${l}</span><span>${v}</span></div>`}
 function unitNote(i){if(i.lot)return i.ano;const u=unitFor(i.precio,i.qty);return `${i.ano} · ${gbp(u)}/bottle`+(i.qty<6?` <span style="color:#5a9e6f">(${gbp(i.precio)} in 6s)</span>`:'')}
 function renderCart(){
   const t=totals(),el=document.getElementById('cart-items'),db=document.getElementById('cart-discount-btn');
-  if(!t.items.length){el.innerHTML='<p class="cart-empty">You haven\'t added any wines yet</p>';document.getElementById('cart-total').innerHTML='';db.style.display='none';return}
+  if(!t.items.length){el.innerHTML='<p class="cart-empty">You haven\'t added any wines yet</p>';document.getElementById('cart-total').innerHTML='';db.style.display='none';document.getElementById('code-box').style.display='none';return}
   el.innerHTML=t.items.map(([k,item])=>{
     const ke=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
     const img=item.img?`<img src="${item.img}" style="width:38px;height:50px;object-fit:contain;border-radius:4px;flex-shrink:0;background:#f4ede0">`:'<div style="width:38px;height:50px;background:var(--border);border-radius:4px;flex-shrink:0"></div>';
     return `<div class="cart-item">${img}<div class="cart-item-name">${esc(item.nombre)}<div class="cart-item-ano">${unitNote(item)}</div></div><div class="cart-qty"><button onclick="changeQty('${ke}',-1)">−</button><span>${item.qty}</span><button onclick="changeQty('${ke}',1)">+</button></div><div style="min-width:58px;text-align:right;font-weight:bold">${gbp(itemTotal(item))}</div></div>`
   }).join('');
-  db.style.display=(t.wines>0&&!promoNow())?'block':'none';
+  db.style.display=(t.wines>0&&!promoNow()&&!CODE)?'block':'none';
+  document.getElementById('code-box').style.display='block';
+  document.getElementById('code-form').style.display=CODE?'none':'flex';
+  document.getElementById('code-on').style.display=CODE?'flex':'none';
+  if(CODE)document.getElementById('code-on-txt').textContent='✓ Code '+CODE.code+' ('+codeLabel(CODE)+(CODE.applies==='wines'?' on wines':(CODE.applies==='lots'?' on mixed cases':''))+')';
+  if(CODE&&t.cd&&t.cd.short)codeMsg('Add '+gbp(t.cd.short)+' more to use code '+CODE.code+'.');else if(CODE)codeMsg('');
   db.textContent=discountActive?'✓ 5% discount applied':'🏷️ Apply 5% discount';
   db.style.background=discountActive?'#5a9e6f':'var(--gold)';
   let h='';
   if(t.wines>0)h+=row('Wines:',gbp(t.wines));
-  if(t.disc>0)h+=row(promoNow()?'🖤 Black Friday (−15% wines, −5% cases):':'5% discount on wines:','−'+gbp(t.disc),'#5a9e6f');
+  if(t.disc>0)h+=row(CODE?'🏷️ Code '+esc(CODE.code)+':':(promoNow()?'🖤 Black Friday (−15% wines, −5% cases):':'5% discount on wines:'),'−'+gbp(t.disc),'#5a9e6f');
   if(t.lots>0)h+=row('Mixed cases:',gbp(t.lots));
   if(t.shipping===0)h+=row('🚚 Delivery:','Free','#5a9e6f');
   else{h+=row(`Delivery (${t.boxes} ${t.boxes===1?'box':'boxes'} × ${gbp(BOX_PRICE)}):`,gbp(t.shipping));
@@ -367,7 +382,7 @@ function waMessage(t,ref){
   t.items.forEach(([k,i])=>{m+=i.lot?`• ${i.nombre} × ${i.qty} = ${gbp(itemTotal(i))}\n`:`• ${i.nombre} (${i.ano}) × ${i.qty} @ ${gbp(unitFor(i.precio,i.qty))} = ${gbp(itemTotal(i))}\n`});
   m+='\n';
   if(t.wines>0)m+=`Wines: ${gbp(t.wines)}\n`;
-  if(t.disc>0)m+=(promoNow()?'Black Friday discount':'5% discount')+`: −${gbp(t.disc)}\n`;
+  if(t.disc>0)m+=(CODE?'Discount code '+CODE.code:(promoNow()?'Black Friday discount':'5% discount'))+`: −${gbp(t.disc)}\n`;
   if(t.lots>0)m+=`Mixed cases: ${gbp(t.lots)}\n`;
   m+=t.shipping===0?'Delivery: free\n':`Delivery (${t.boxes} ${t.boxes===1?'box':'boxes'}): ${gbp(t.shipping)}\n`;
   m+=`*Total: ${gbp(t.total)}*`;
@@ -382,7 +397,7 @@ async function sendWhatsApp(){
     const items=t.items.map(([k,i])=>i.lot?{id:k,lot:true,qty:i.qty}:{name:i.nombre,qty:i.qty});
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4000);
     const h={'Content-Type':'application/json'};if(ACC.token)h.Authorization='Bearer '+ACC.token;
-    const r=await fetch(API_BASE+'/order/whatsapp',{method:'POST',headers:h,body:JSON.stringify({items,discount:!!discountActive}),signal:ctl.signal});
+    const r=await fetch(API_BASE+'/order/whatsapp',{method:'POST',headers:h,body:JSON.stringify({items,discount:!!discountActive,code:CODE?CODE.code:''}),signal:ctl.signal});
     clearTimeout(tm);const d=await r.json();ref=d.ref||'';
   }catch(e){}
   const url='https://wa.me/447561380793?text='+encodeURIComponent(waMessage(t,ref));
@@ -453,7 +468,7 @@ async function payByCard(){
   try{
     const items=t.items.map(([k,i])=>i.lot?{id:k,lot:true,qty:i.qty}:{name:i.nombre,qty:i.qty});
     const hh={'Content-Type':'application/json'};if(ACC.token)hh.Authorization='Bearer '+ACC.token;
-    const r=await fetch(CHECKOUT_URL,{method:'POST',headers:hh,body:JSON.stringify({items,discount:!!discountActive,adult:true,phone,name,email})});
+    const r=await fetch(CHECKOUT_URL,{method:'POST',headers:hh,body:JSON.stringify({items,discount:!!discountActive,code:CODE?CODE.code:'',adult:true,phone,name,email})});
     const d=await r.json();if(!r.ok||!d.url)throw new Error(d.error||'Payment could not start');
     location.href=d.url;
   }catch(e){alert('Sorry, the card payment could not be started. Please try again or send your order on WhatsApp.');b.disabled=false;b.textContent=old}

@@ -118,6 +118,7 @@ textarea{min-height:70px;resize:vertical}
     <a data-v="home" class="on">📊 Resumen</a>
     <a data-v="orders">📦 Pedidos <span class="badge" id="nav-badge" style="display:none"></span></a>
     <a data-v="customers">👥 Clientes</a>
+    <a data-v="codes">🏷️ Códigos</a>
     <div class="foot"><span id="who"></span><br><a href="https://envinando.co.uk" target="_blank" id="sitelink">Ver la web</a> · <a href="#" id="logout">Salir</a></div>
   </nav>
   <main id="view"></main>
@@ -175,7 +176,56 @@ $('#logout').onclick = e => { e.preventDefault(); logout(); };
 // ---- navigation ----
 let VIEW = 'home';
 document.querySelectorAll('nav a[data-v]').forEach(a => a.onclick = () => go(a.dataset.v));
-function go(v, arg) { VIEW = v; document.querySelectorAll('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v)); closeDrawer(); ({home: home, orders: orders, customers: customers})[v](arg); }
+
+// ---------- códigos de descuento ----------
+const CAPPLIES = {wines: 'Vinos sueltos', lots: 'Cajas mixtas', all: 'Todo el pedido'};
+const cday = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: '2-digit'}) : '';
+async function codes() {
+  if (SHOP !== 'uk') { $('#view').innerHTML = `<h1>Códigos de descuento</h1><div class="empty">De momento los códigos solo están activos en envinando.co.uk. Cambia a 🇬🇧 .co.uk arriba a la izquierda.</div>`; return; }
+  $('#view').innerHTML = `<h1>Códigos de descuento</h1>
+  <p class="sub" style="margin-top:-6px">El cliente escribe el código en el carrito. Sustituye al 5 % de bienvenida y a las promociones por fechas; no se suman.</p>
+  <div class="card" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin:14px 0 20px">
+    <b>Nuevo código</b>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px">
+      <label class="sub">Código<input id="nc-code" placeholder="NEWYEAR" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;text-transform:uppercase"></label>
+      <label class="sub">Tipo<select id="nc-kind" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"><option value="pct">% de descuento</option><option value="fixed">Importe fijo (£)</option></select></label>
+      <label class="sub">Valor<input id="nc-value" type="number" step="0.01" min="0" placeholder="10" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub">Se aplica a<select id="nc-applies" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"><option value="wines">Vinos sueltos</option><option value="all">Todo el pedido</option><option value="lots">Cajas mixtas</option></select></label>
+      <label class="sub">Pedido mínimo (£)<input id="nc-min" type="number" step="0.01" min="0" placeholder="Sin mínimo" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub">Desde<input id="nc-starts" type="date" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub">Hasta (incluido)<input id="nc-ends" type="date" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub">Usos máximos<input id="nc-max" type="number" min="1" step="1" placeholder="Ilimitado" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+      <label class="sub" style="grid-column:1/-1">Nota interna<input id="nc-note" placeholder="Para quién o para qué campaña es" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px"></label>
+    </div>
+    <button class="btn" id="nc-save" style="margin-top:12px">Crear código</button> <span class="msg" id="nc-msg"></span>
+  </div>
+  <div id="codelist"><p class="sub">Cargando…</p></div>`;
+  $('#nc-save').onclick = async () => {
+    const v = id => $(id).value.trim();
+    const body = {code: v('#nc-code').toUpperCase(), kind: v('#nc-kind'), value: +v('#nc-value'), applies: v('#nc-applies'), min_total: v('#nc-min') ? +v('#nc-min') : 0, starts: v('#nc-starts') || null, ends: v('#nc-ends') || null, max_uses: v('#nc-max') ? +v('#nc-max') : null, note: v('#nc-note')};
+    $('#nc-msg').className = 'msg'; $('#nc-msg').textContent = '';
+    try { await api('/codes', {method: 'POST', body: JSON.stringify(body)}); toast('Código ' + body.code + ' creado'); codes(); }
+    catch (e) { $('#nc-msg').textContent = e.message; }
+  };
+  loadCodes();
+}
+async function loadCodes() {
+  const {codes: cs} = await api('/codes');
+  if (!cs.length) { $('#codelist').innerHTML = '<div class="empty">Aún no hay códigos.</div>'; return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const state = c => !c.active ? '<span class="pill st-cancelled">Desactivado</span>' : (c.ends && c.ends < today) ? '<span class="pill st-cancelled">Caducado</span>' : (c.starts && c.starts > today) ? '<span class="pill st-checkout">Programado</span>' : (c.max_uses && c.uses >= c.max_uses) ? '<span class="pill st-cancelled">Agotado</span>' : '<span class="pill st-paid">Activo</span>';
+  $('#codelist').innerHTML = `<table><thead><tr><th>Código</th><th>Descuento</th><th class="hide-m">Fechas</th><th class="num">Usos</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${cs.map(c => `<tr><td><b>${esc(c.code)}</b><div class="sub">${esc(c.note || '')}</div></td>
+  <td>${c.kind === 'pct' ? (+c.value) + ' %' : gbp(c.value)} <div class="sub">${CAPPLIES[c.applies] || ''}${c.min_total ? ' · mín. ' + gbp(c.min_total) : ''}</div></td>
+  <td class="hide-m">${c.starts || c.ends ? (cday(c.starts) || '…') + ' → ' + (cday(c.ends) || '…') : 'Sin fechas'}</td>
+  <td class="num">${c.uses}${c.max_uses ? ' / ' + c.max_uses : ''}</td><td>${state(c)}</td>
+  <td style="white-space:nowrap"><button class="btn ghost small" data-t="${esc(c.code)}" data-a="${c.active ? 0 : 1}">${c.active ? 'Desactivar' : 'Activar'}</button> <button class="btn ghost small" data-d="${esc(c.code)}" title="Borrar">🗑</button></td></tr>`).join('')}
+  </tbody></table>`;
+  document.querySelectorAll('#codelist [data-t]').forEach(b => b.onclick = async () => { await api('/codes/toggle', {method: 'POST', body: JSON.stringify({code: b.dataset.t, active: +b.dataset.a})}); loadCodes(); });
+  document.querySelectorAll('#codelist [data-d]').forEach(b => b.onclick = async () => { if (!confirm('¿Borrar el código ' + b.dataset.d + '? Los pedidos que ya lo usaron no cambian.')) return; await api('/codes/delete', {method: 'POST', body: JSON.stringify({code: b.dataset.d})}); toast('Código borrado'); loadCodes(); });
+}
+
+function go(v, arg) { VIEW = v; document.querySelectorAll('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v)); closeDrawer(); ({home: home, orders: orders, customers: customers, codes: codes})[v](arg); }
 function setShop(s) { SHOP = s; API = APIS[s]; localStorage.setItem('env_admin_shop', s); document.querySelectorAll('.shopsel button').forEach(b => b.classList.toggle('on', b.dataset.shop === s)); $('#shoplabel').textContent = SHOPS[s].label; $('#sitelink').href = SHOPS[s].site; document.title = 'envinando · ' + SHOPS[s].label.toLowerCase(); }
 document.querySelectorAll('.shopsel button').forEach(b => b.onclick = () => { if (b.dataset.shop === SHOP) return; setShop(b.dataset.shop); go(VIEW); });
 setShop(SHOP);
