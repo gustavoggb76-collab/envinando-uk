@@ -402,18 +402,31 @@ function waMessage(t,ref){
   if(ACC.c&&ACC.c.complete)m+=`\n\nDeliver to: ${ACC.c.name}, ${accAddr(ACC.c)}\nPhone: ${ACC.c.phone}\nEmail: ${ACC.c.email}`;
   return m
 }
+function waDetails(){
+  // Guests: take the delivery details from the cart form so the order is saved with them.
+  if(ACC.c&&ACC.c.complete)return {};
+  const v=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():''};
+  return {name:v('bt-name'),email:v('bt-email'),phone:v('bt-phone'),line1:v('bt-line1'),line2:v('bt-line2'),city:v('bt-city'),postcode:v('bt-postcode').toUpperCase()};
+}
 async function sendWhatsApp(){
   const t=totals();if(!t.items.length){renderCart();return}
+  const det=waDetails(),err=document.getElementById('bt-err');
+  if(!(ACC.c&&ACC.c.complete)){
+    const msg=det.name.length<2?'Please enter your name so we can prepare your order.':(!/^[+\d][\d\s()-]{6,}$/.test(det.phone)?'Please enter your phone number.':(!det.line1||!det.city||!det.postcode?'Please enter your delivery address.':''));
+    if(msg){if(err){err.textContent=msg;err.style.display='block';err.scrollIntoView({block:'center',behavior:'smooth'})}return}
+    if(err)err.style.display='none';
+  }
   const win=window.open('','_blank');
   let ref='';
   try{
     const items=t.items.map(([k,i])=>i.lot?{id:k,lot:true,qty:i.qty}:{name:i.nombre,qty:i.qty});
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4000);
     const h={'Content-Type':'application/json'};if(ACC.token)h.Authorization='Bearer '+ACC.token;
-    const r=await fetch(API_BASE+'/order/whatsapp',{method:'POST',headers:h,body:JSON.stringify({items,discount:!!discountActive,code:CODE?CODE.code:''}),signal:ctl.signal});
+    const r=await fetch(API_BASE+'/order/whatsapp',{method:'POST',headers:h,body:JSON.stringify(Object.assign({items,discount:!!discountActive,code:CODE?CODE.code:''},det)),signal:ctl.signal});
     clearTimeout(tm);const d=await r.json();ref=d.ref||'';
   }catch(e){}
-  const url='https://wa.me/447561380793?text='+encodeURIComponent(waMessage(t,ref));
+  let m=waMessage(t,ref);if(!(ACC.c&&ACC.c.complete)&&det.name)m+=`\n\nDeliver to: ${det.name}, ${[det.line1,det.line2,det.city,det.postcode].filter(Boolean).join(', ')}\nPhone: ${det.phone}${det.email?'\nEmail: '+det.email:''}`;
+  const url='https://wa.me/447561380793?text='+encodeURIComponent(m);
   if(win&&!win.closed)win.location.href=url;else location.href=url;
 }
 function cardClick(e,i){if(e.target.closest('.btn-add'))return;openWine(i)}
